@@ -243,6 +243,24 @@ class Settings(BaseSettings):
             )
         return v
 
+    @field_validator(
+        "vault_key",
+        "anthropic_api_key",
+        "gpu_api_key",
+        "elevenlabs_api_key",
+        "stripe_webhook_secret",
+        "stripe_api_key",
+        "smtp_password",
+        mode="before",
+    )
+    @classmethod
+    def _blank_secret_is_unset(cls, v: object) -> object:
+        # A blank line copied from .env.example (`SME_ANTHROPIC_API_KEY=`) means "not set", not
+        # an empty key: treat it as None so callers fail loudly and paid-API tests skip.
+        if isinstance(v, str) and not v.strip():
+            return None
+        return v
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_csv(cls, v: object) -> object:

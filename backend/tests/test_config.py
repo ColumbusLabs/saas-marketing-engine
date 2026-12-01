@@ -155,3 +155,40 @@ def test_video_pipeline_settings_bounded(monkeypatch, env, value):
     monkeypatch.setenv(env, value)
     with pytest.raises(ValueError):
         Settings()
+
+
+_SECRET_SETTINGS = [
+    ("SME_VAULT_KEY", "vault_key"),
+    ("SME_ANTHROPIC_API_KEY", "anthropic_api_key"),
+    ("SME_GPU_API_KEY", "gpu_api_key"),
+    ("SME_ELEVENLABS_API_KEY", "elevenlabs_api_key"),
+    ("SME_STRIPE_WEBHOOK_SECRET", "stripe_webhook_secret"),
+    ("SME_STRIPE_API_KEY", "stripe_api_key"),
+    ("SME_SMTP_PASSWORD", "smtp_password"),
+]
+
+
+@pytest.mark.parametrize("env,field", _SECRET_SETTINGS)
+@pytest.mark.parametrize("blank", ["", "   ", "\t"])
+def test_blank_secret_env_loads_as_none(monkeypatch, env, field, blank):
+    # #156: a blank line copied from .env.example must count as unset, not as SecretStr('').
+    monkeypatch.setenv(env, blank)
+    assert getattr(Settings(_env_file=None), field) is None
+
+
+@pytest.mark.parametrize("env,field", _SECRET_SETTINGS)
+def test_real_secret_env_is_kept(monkeypatch, env, field):
+    monkeypatch.setenv(env, "real-value-123")
+    value = getattr(Settings(_env_file=None), field)
+    assert isinstance(value, SecretStr)
+    assert value.get_secret_value() == "real-value-123"
+
+
+def test_blank_secret_lines_in_env_file_load_as_none(tmp_path, monkeypatch):
+    monkeypatch.delenv("SME_ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("SME_STRIPE_API_KEY", raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text("SME_ANTHROPIC_API_KEY=\nSME_STRIPE_API_KEY=\n")
+    s = Settings(_env_file=env_file)
+    assert s.anthropic_api_key is None
+    assert s.stripe_api_key is None

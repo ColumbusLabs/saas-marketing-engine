@@ -78,8 +78,7 @@ export SME_CELERY_BROKER_URL=redis://localhost:6390/0
 Tests that call paid APIs (Anthropic, Stripe) skip themselves unless `SME_ANTHROPIC_API_KEY` or
 `SME_STRIPE_API_KEY` is set, so you can run the whole suite without spending anything. To run
 the app against real services, copy `backend/.env.example` to `backend/.env` and fill it in; it
-lists every setting with its default. Delete any key line you leave blank, because an empty key
-currently counts as set (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
+lists every setting with its default. A key line you leave blank counts as unset.
 
 ## Contributing
 

@@ -56,8 +56,7 @@ running backend uses.
 **You don't need any paid API keys.** Tests that call Anthropic or Stripe skip unless
 `SME_ANTHROPIC_API_KEY` or `SME_STRIPE_API_KEY` is set. CI doesn't set them either. Copy
 `backend/.env.example` to `backend/.env` only when you want to run the app against real
-services, and delete any key lines you leave blank: today an empty `SME_ANTHROPIC_API_KEY=` or
-`SME_STRIPE_API_KEY=` counts as set, so the paid-API tests run and fail.
+services. Key lines you leave blank count as unset, so the paid-API tests still skip.
 
 ## Making a change
 
